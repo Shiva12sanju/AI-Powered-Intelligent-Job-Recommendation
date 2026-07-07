@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .nav-links {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .nav-links a {
+            display: inline-block;
+            margin: 0 10px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        .nav-links a:hover {
+            color: #764ba2;
+        }
+        .profile-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .profile-card h2 {
+            margin-top: 0;
+            font-size: 28px;
+        }
+        .profile-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .info-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .info-item strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section h2 {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .skill-tag {
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        .job-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .job-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        .job-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        .job-table tr:hover {
+            background: #f8f9ff;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button.secondary {
+            background: #ddd;
+            color: #333;
+        }
+        button.secondary:hover {
+            background: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👤 User Profile</h1>
+        
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/resume-upload">Upload Resume</a>
+            <a href="/career-guidance">Career Guidance</a>
+        </div>
+
+        <div class="profile-card">
+            <h2>{{ user.name }}</h2>
+            <div class="profile-info">
+                <div class="info-item">
+                    <strong>📧 Email</strong>
+                    {{ user.email }}
+                </div>
+                <div class="info-item">
+                    <strong>🎓 Education</strong>
+                    {{ user.education }}
+                </div>
+                <div class="info-item">
+                    <strong>💼 Experience</strong>
+                    {{ user.experience }}
+                </div>
+                <div class="info-item">
+                    <strong>🎯 Interest</strong>
+                    {{ user.interest }}
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>💡 Your Skills</h2>
+            {% if skills %}
+                <div class="skills-list">
+                    {% for skill in skills %}
+                        <span class="skill-tag">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: #999;">No skills added yet. <a href="/resume-upload">Upload your resume</a> to extract skills.</p>
+            {% endif %}
+        </div>
+
+        <div class="section">
+            <h2>💼 Recommended Jobs</h2>
+            {% if recommendations %}
+                <table class="job-table">
+                    <thead>
+                        <tr>
+                            <th>Job Title</th>
+                            <th>Required Skills</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in recommendations %}
+                        <tr>
+                            <td>{{ job.job }}</td>
+                            <td>{{ job.skills }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color: #999;">No recommendations yet. <a href="/dashboard">Get recommendations</a> based on your skills.</p>
+            {% endif %}
+        </div>
+
+        <div class="button-group">
+            <button onclick="location.href='/dashboard'">📊 Back to Dashboard</button>
+            <button class="secondary" onclick="location.href='/logout'">🚪 Logout</button>
+        </div>
+    </div>
+</body>
+</html>

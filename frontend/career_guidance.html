@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Guidance - Job Recommendation Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 32px;
+        }
+        .nav-links {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .nav-links a {
+            display: inline-block;
+            margin: 0 10px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        .nav-links a:hover {
+            color: #764ba2;
+        }
+        .guidance-section {
+            margin-bottom: 40px;
+        }
+        .guidance-section h2 {
+            color: #667eea;
+            margin-top: 0;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .skill-group {
+            background: #f8f9ff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        .skill-group h3 {
+            color: #333;
+            margin-top: 0;
+        }
+        .roadmap-item {
+            margin-left: 20px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            border-left: 3px solid #764ba2;
+        }
+        .roadmap-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .roadmap-item p {
+            margin: 5px 0;
+            color: #666;
+        }
+        .skills-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .skills-input input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .skills-input button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+        .skills-input button:hover {
+            transform: translateY(-2px);
+        }
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #c33;
+        }
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #3c3;
+        }
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+        .tip-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .tip-box strong {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Career Guidance & Development Roadmap</h1>
+        
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/resume-upload">Upload Resume</a>
+            <a href="/profile">Profile</a>
+        </div>
+
+        <div class="error" id="errorMessage"></div>
+        <div class="success" id="successMessage"></div>
+
+        <div class="guidance-section">
+            <h2>🚀 Get Your Personalized Roadmap</h2>
+            <p style="color: #666;">Enter your current skills to receive a personalized career development roadmap</p>
+            
+            <div class="skills-input">
+                <input 
+                    type="text" 
+                    id="skillsInput" 
+                    placeholder="e.g., Python, SQL, Machine Learning..."
+                    onkeypress="if(event.key === 'Enter') getGuidance()">
+                <button onclick="getGuidance()">Get Guidance</button>
+            </div>
+
+            <div id="results" class="results">
+                <div class="tip-box">
+                    <strong>💡 Pro Tip:</strong> Follow the recommended roadmap step by step to maximize your career growth.
+                </div>
+                
+                <div class="guidance-section" id="guidanceResults"></div>
+            </div>
+        </div>
+
+        <div class="guidance-section">
+            <h2>💼 Common Career Paths</h2>
+            
+            <div class="skill-group">
+                <h3>🐍 Python Developer Path</h3>
+                <div class="roadmap-item">
+                    <strong>Level 1: Fundamentals</strong>
+                    <p>Master Python basics, data structures, and OOP concepts</p>
+                </div>
+                <div class="roadmap-item">
+                    <strong>Level 2: Backend Development</strong>
+                    <p>Learn Flask/Django and build REST APIs</p>
+                </div>
+                <div class="roadmap-item">
+                    <strong>Level 3: Advanced</strong>
+                    <p>Explore async programming, microservices, and DevOps</p>
+                </div>
+            </div>
+
+            <div class="skill-group">
+                <h3>📊 Data Science Path</h3>
+                <div class="roadmap-item">
+                    <strong>Level 1: Data Fundamentals</strong>
+                    <p>Learn SQL, statistics, and data manipulation with Pandas</p>
+                </div>
+                <div class="roadmap-item">
+                    <strong>Level 2: Machine Learning</strong>
+                    <p>Master scikit-learn, model training, and evaluation</p>
+                </div>
+                <div class="roadmap-item">
+                    <strong>Level 3: Deep Learning</strong>
+                    <p>Explore TensorFlow, neural networks, and NLP</p>
+                </div>
+            </div>
+
+            <div class="skill-group">
+                <h3>🌐 Web Development Path</h3>
+                <div class="roadmap-item">
+                    <strong>Level 1: Front-End</strong>
+                    <p>HTML, CSS, JavaScript, and React fundamentals</p>
+                </div>
+                <div class="roadmap-item">
+                    <strong>Level 2: Back-End</strong>
+                    <p>Node.js/Python, databases, and API design</p>
+                </div>
+                <div class="roadmap-item">
+                    <strong>Level 3: Full-Stack</strong>
+                    <p>DevOps, deployment, and system design</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorMessage').style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('successMessage').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        function getGuidance() {
+            const skillsInput = document.getElementById('skillsInput').value.trim();
+            
+            if (!skillsInput) {
+                showError('Please enter at least one skill');
+                return;
+            }
+
+            const payload = {
+                skills: skillsInput
+            };
+
+            fetch('/api/analyze-skills', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    showSuccess('Career guidance generated!');
+                    displayGuidance(data);
+                }
+            })
+            .catch(error => {
+                showError('Error: ' + error.message);
+            });
+        }
+
+        function displayGuidance(data) {
+            const resultsDiv = document.getElementById('results');
+            const guidanceDiv = document.getElementById('guidanceResults');
+            
+            let html = '<h2>Your Personalized Roadmap</h2>';
+            
+            if (data.guidance && data.guidance.length > 0) {
+                html += '<div class="skill-group">';
+                data.guidance.forEach((item, index) => {
+                    html += `<div class="roadmap-item">
+                        <strong>Step ${index + 1}:</strong>
+                        <p>${item}</p>
+                    </div>`;
+                });
+                html += '</div>';
+            } else {
+                html += '<p style="color: #666;">No specific guidance available for these skills. Consider taking courses in related areas.</p>';
+            }
+            
+            guidanceDiv.innerHTML = html;
+            resultsDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

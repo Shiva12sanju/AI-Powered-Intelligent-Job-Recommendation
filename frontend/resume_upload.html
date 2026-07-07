@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Upload & Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .upload-section {
+            margin-bottom: 40px;
+        }
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f1ff;
+        }
+        .upload-area input[type="file"] {
+            display: none;
+        }
+        .upload-area-text {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        .upload-area-hint {
+            color: #999;
+            font-size: 14px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+            margin-top: 20px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .results-section {
+            display: none;
+            margin-top: 40px;
+        }
+        .result-card {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .result-card h3 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .skill-tag {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        .guidance-item, .recommendation-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #c33;
+        }
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #3c3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 Resume Upload & Analysis</h1>
+        
+        <div class="error" id="errorMessage"></div>
+        <div class="success" id="successMessage"></div>
+        
+        <div class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-area-text">📤 Click or drag your resume here</div>
+                <div class="upload-area-hint">Supported formats: PDF, DOC, DOCX, TXT (Max 16MB)</div>
+                <input type="file" id="resumeFile" accept=".pdf,.doc,.docx,.txt">
+            </div>
+            <button onclick="uploadResume()">Analyze Resume</button>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing your resume...</p>
+        </div>
+        
+        <div class="results-section" id="resultsSection">
+            <div class="result-card">
+                <h3>🎯 Extracted Skills</h3>
+                <div class="skills-list" id="skillsList"></div>
+            </div>
+            
+            <div class="result-card">
+                <h3>📚 Career Guidance</h3>
+                <div id="guidanceList"></div>
+            </div>
+            
+            <div class="result-card">
+                <h3>💼 Job Recommendations</h3>
+                <div id="recommendationsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+const uploadArea = document.getElementById("uploadArea");
+const resumeFile = document.getElementById("resumeFile");
+const errorDiv = document.getElementById("errorMessage");
+const successDiv = document.getElementById("successMessage");
+const loadingDiv = document.getElementById("loading");
+const resultsDiv = document.getElementById("resultsSection");
+
+uploadArea.onclick = function () {
+    resumeFile.click();
+};
+
+resumeFile.onchange = function () {
+    if (resumeFile.files.length > 0) {
+        document.querySelector(".upload-area-text").innerHTML =
+            "✓ " + resumeFile.files[0].name;
+    }
+};
+
+function showError(msg) {
+    errorDiv.innerHTML = msg;
+    errorDiv.style.display = "block";
+    successDiv.style.display = "none";
+}
+
+function showSuccess(msg) {
+    successDiv.innerHTML = msg;
+    successDiv.style.display = "block";
+    errorDiv.style.display = "none";
+}
+
+function uploadResume() {
+
+    if (resumeFile.files.length === 0) {
+        showError("Please select a resume.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("resume_file", resumeFile.files[0]);
+
+    loadingDiv.style.display = "block";
+    resultsDiv.style.display = "none";
+
+    fetch("/resume-upload", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        loadingDiv.style.display = "none";
+
+        if (data.error) {
+            showError(data.error);
+            return;
+        }
+
+        showSuccess("Resume analyzed successfully!");
+
+        displayResults(data);
+
+    })
+    .catch(err => {
+        loadingDiv.style.display = "none";
+        showError(err);
+    });
+
+}
+
+function displayResults(data) {
+
+    const skillsList = document.getElementById("skillsList");
+    const guidanceList = document.getElementById("guidanceList");
+    const recList = document.getElementById("recommendationsList");
+
+    // Skills
+    skillsList.innerHTML = "";
+
+    if (data.skills && data.skills.length > 0) {
+        data.skills.forEach(skill => {
+            skillsList.innerHTML += `<span class="skill-tag">${skill}</span>`;
+        });
+    } else {
+        skillsList.innerHTML = "<p>No skills found.</p>";
+    }
+
+    // Guidance
+    guidanceList.innerHTML = "";
+
+    if (data.guidance && data.guidance.length > 0) {
+        data.guidance.forEach(item => {
+            guidanceList.innerHTML += `<div class="guidance-item">✅ ${item}</div>`;
+        });
+    } else {
+        guidanceList.innerHTML = "<p>No guidance available.</p>";
+    }
+
+    // Recommendations
+    recList.innerHTML = "";
+
+    if (data.recommendations && data.recommendations.length > 0) {
+
+        data.recommendations.forEach(job => {
+
+            recList.innerHTML += `
+            <div class="recommendation-item">
+                <h3>${job.job || job.job_title}</h3>
+                <p><b>Required Skills:</b> ${job.skills}</p>
+            </div>`;
+        });
+
+    } else {
+
+        recList.innerHTML = "<p>No recommendations found.</p>";
+
+    }
+
+    resultsDiv.style.display = "block";
+}
+</script>
+</body>
+</html>

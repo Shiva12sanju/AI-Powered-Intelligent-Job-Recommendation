@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Job Recommendation Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 32px;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        .dashboard-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+        .dashboard-card h3 {
+            margin-top: 0;
+            font-size: 24px;
+        }
+        .dashboard-card p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+        }
+        .skills-section {
+            background: #f8f9ff;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        .skills-section h2 {
+            color: #333;
+            margin-top: 0;
+        }
+        .skills-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .skills-input input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .skills-input button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+        .skills-input button:hover {
+            transform: translateY(-2px);
+        }
+        .hint-text {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #c33;
+        }
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #3c3;
+        }
+        .results {
+            display: none;
+            margin-top: 20px;
+        }
+        .result-card {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        .skills-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .skill-tag {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        .nav-links {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .nav-links a {
+            display: inline-block;
+            margin: 0 10px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        .nav-links a:hover {
+            color: #764ba2;
+        }
+        @media (max-width: 600px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Dashboard</h1>
+        
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/profile">Profile</a>
+            <a href="/resume-upload">Upload Resume</a>
+            <a href="/career-guidance">Career Guidance</a>
+        </div>
+
+        <div class="dashboard-grid">
+            <a href="/resume-upload" class="dashboard-card">
+                <h3>📄 Upload Resume</h3>
+                <p>Analyze your resume and extract skills</p>
+            </a>
+            <a href="/career-guidance" class="dashboard-card">
+                <h3>📚 Career Guidance</h3>
+                <p>Get personalized career recommendations</p>
+            </a>
+        </div>
+
+        <div class="skills-section">
+            <h2>🔍 Quick Skills Analysis</h2>
+            <p class="hint-text">Enter your skills (comma-separated) to get instant recommendations</p>
+            
+            <div class="error" id="errorMessage"></div>
+            <div class="success" id="successMessage"></div>
+
+            <div class="skills-input">
+                <input 
+                    type="text" 
+                    id="skillsInput" 
+                    placeholder="e.g., Python, SQL, Machine Learning, Flask..."
+                    onkeypress="if(event.key === 'Enter') analyzeSkills()">
+                <button onclick="analyzeSkills()">Analyze</button>
+            </div>
+
+            <div id="results" class="results">
+                <div class="result-card">
+                    <h3>💼 Job Recommendations</h3>
+                    <div id="recommendationsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorMessage').style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('successMessage').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        function analyzeSkills() {
+            const skillsInput = document.getElementById('skillsInput').value.trim();
+            
+            if (!skillsInput) {
+                showError('Please enter at least one skill');
+                return;
+            }
+
+            const payload = {
+                skills: skillsInput
+            };
+
+            fetch('/api/analyze-skills', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    showSuccess('Analysis complete!');
+                    displayRecommendations(data.recommendations);
+                }
+            })
+            .catch(error => {
+                showError('Error: ' + error.message);
+            });
+        }
+
+        function displayRecommendations(recommendations) {
+            const recList = document.getElementById('recommendationsList');
+            if (recommendations.length === 0) {
+                recList.innerHTML = '<p>No recommendations found for these skills.</p>';
+            } else {
+                recList.innerHTML = recommendations.map(rec => 
+                    `<div style="margin-bottom: 15px; padding: 10px; background: #f8f9ff; border-radius: 5px;">
+                        <strong style="color: #667eea; font-size: 16px;">${rec.job}</strong><br>
+                        <small style="color: #666;">Required Skills: ${rec.skills}</small>
+                    </div>`
+                ).join('');
+            }
+            document.getElementById('results').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
